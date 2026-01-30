@@ -3,8 +3,8 @@
 
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -g
-TARGET = bigint_demo
-OBJS = main.o bigint.o
+TARGET = main
+OBJS = main.o
 
 all: $(TARGET)
 
@@ -13,9 +13,6 @@ $(TARGET): $(OBJS)
 
 main.o: main.c bigint.h
 	$(CC) $(CFLAGS) -c main.c
-
-bigint.o: bigint.c bigint.h
-	$(CC) $(CFLAGS) -c bigint.c
 
 clean:
 	rm -f $(OBJS) $(TARGET)
