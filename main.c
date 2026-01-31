@@ -115,38 +115,56 @@ void println(const BigInt x) {
     printf("\n");
 }
 
-BigInt add(BigInt x, BigInt y) {
-    BigInt res;
-    _create_bigint(&res, 32);
+void add_inplace(BigInt *tgt, BigInt src) {
+    // inplace style add
     digit_t tmp = 0;
-    int i = x.size - 1, j = y.size - 1;
+    int i = src.size - 1, j = tgt->size - 1;
     for (; i >= 0 && j >= 0; i--, j--) {
-        _push_front(&res, (tmp + x.digits[i] + y.digits[j]) % 10);
-        tmp = (tmp + x.digits[i] + y.digits[j]) / 10;
+        digit_t new_tmp = (tmp + src.digits[i] + tgt->digits[j]) % 10;
+        tmp = (tmp + src.digits[i] + tgt->digits[j]) / 10;
+        tgt->digits[j] = new_tmp;
     }
     if (i >= 0) {
         for (; i >= 0; i--) {
-            _push_front(&res, (tmp + x.digits[i]) % 10);
-            tmp = (tmp + x.digits[i]) / 10;
+            _push_front(tgt, (tmp + src.digits[i]) % 10);
+            tmp = (tmp + src.digits[i]) / 10;
         }
     }
     if (j >= 0) {
         for (; j >= 0; j--) {
-            _push_front(&res, (tmp + y.digits[j]) % 10);
-            tmp = (tmp + y.digits[j]) / 10;
+            digit_t new_tmp = (tmp + tgt->digits[j]) % 10;
+            tmp = (tmp + tgt->digits[j]) / 10;
+            tgt->digits[j] = new_tmp;
         }
     }
     if (tmp != 0) {
-        _push_front(&res, tmp);
+        _push_front(tgt, tmp);
     }
+}
+
+BigInt add(BigInt x, BigInt y) {
+    // add
+    BigInt res = bigint("");
+    add_inplace(&res, x);
+    add_inplace(&res, y);
     return res;
+}
+
+BigInt mul(BigInt x, BigInt y) {
+    // multiple
+    /*
+    秦九韶算法
+    123 * 9456 = 10 * (10 * (10 * (123 * 9) + (123 * 4)) + 123 * 5) + 123 * 6
+    */
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("-0");
-    println(x);
-    printf("%d\n", isneg(x));
+    BigInt x = bigint("1");
+    BigInt y = bigint("99000000000000009");
+    BigInt z = add(x, y);
+    println(z);
     free_bigint(&x);
+    free_bigint(&y);
     return 0;
 }
