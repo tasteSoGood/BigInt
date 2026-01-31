@@ -6,8 +6,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 // -----------------------------type define-------------------------------------
+#define NEG -1
+#define POS 1
 typedef int digit_t;
 typedef struct {
     int sign;
@@ -22,6 +25,7 @@ void _create_bigint(BigInt *x, int capacity) {
     // create
     digit_t *tmp = (digit_t *)malloc(capacity * sizeof(digit_t));
     if (tmp == NULL) return;
+    x->sign = POS;
     x->digits = tmp;
     x->size = 0;
     x->capacity = capacity;
@@ -33,6 +37,7 @@ void _free_bigint(BigInt *x) {
     x->digits = NULL;
     x->size = 0;
     x->capacity = 0;
+    x->sign = POS;
 }
 
 void _expand_capacity(BigInt *x) {
@@ -63,17 +68,31 @@ void _push_front(BigInt *x, digit_t digit) {
 }
 
 // -----------------------------big int function-------------------------------------
+// check function
+bool iszero(const BigInt x) {
+    // check if this is zero
+    return x.size == 1 && x.digits[0] == 0;
+}
+
+bool isneg(const BigInt x) {
+    return x.sign == NEG && !iszero(x);
+}
+
+// create
 BigInt bigint(char *str) {
     BigInt x;
     _create_bigint(&x, 32);
-    if (strlen(str) == 0) {
-        _push_back(&x, 0);
-        return x;
+    char *ptr = str;
+    if (str[0] == '+' || str[0] == '-') {
+        x.sign = (str[0] == '-') ? NEG : POS;
+        ptr++;
     }
-
-    for (char *ptr = str; *ptr != '\0'; ptr++) {
+    for (; *ptr != '\0'; ptr++) {
         // TODO: 添加一个报错机制，如果不是数字字符，则报错
         _push_back(&x, (digit_t)(*ptr - '0'));
+    }
+    if (x.size == 0) {
+        _push_back(&x, 0);
     }
     return x;
 }
@@ -83,15 +102,16 @@ void free_bigint(BigInt *x) {
 }
 
 void print(const BigInt x) {
+    if (x.sign == NEG && !iszero(x)) {
+        printf("-");
+    }
     for (int i = 0; i < x.size; i++) {
         printf("%d", x.digits[i]);
     }
 }
 
 void println(const BigInt x) {
-    for (int i = 0; i < x.size; i++) {
-        printf("%d", x.digits[i]);
-    }
+    print(x);
     printf("\n");
 }
 
@@ -124,12 +144,9 @@ BigInt add(BigInt x, BigInt y) {
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("99");
-    BigInt y = bigint("1");
-    BigInt z = add(x, y);
-    println(z);
+    BigInt x = bigint("-0");
+    println(x);
+    printf("%d\n", isneg(x));
     free_bigint(&x);
-    free_bigint(&y);
-    free_bigint(&z);
     return 0;
 }
