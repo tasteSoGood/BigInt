@@ -1,7 +1,7 @@
 /**
  * name: main.c
  * date: 2026-01-31
- * description: 大整数计算系统演示程序
+ * description: 大整数计算系统
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,8 +67,7 @@ void _push_front(BigInt *x, digit_t digit) {
     x->digits[x->size++] = tmp;
 }
 
-// -----------------------------big int function-------------------------------------
-// check function
+// -----------------------------big int check function-------------------------------------
 bool iszero(const BigInt x) {
     // check if this is zero
     return x.size == 1 && x.digits[0] == 0;
@@ -78,7 +77,7 @@ bool isneg(const BigInt x) {
     return x.sign == NEG && !iszero(x);
 }
 
-// create
+// -----------------------------big int create function-------------------------------------
 BigInt bigint(char *str) {
     BigInt x;
     _create_bigint(&x, 32);
@@ -101,6 +100,7 @@ void free_bigint(BigInt *x) {
     _free_bigint(x);
 }
 
+// -----------------------------big int print function-------------------------------------
 void print(const BigInt x) {
     if (x.sign == NEG && !iszero(x)) {
         printf("-");
@@ -115,6 +115,7 @@ void println(const BigInt x) {
     printf("\n");
 }
 
+// -----------------------------big int operation function-------------------------------------
 void add_inplace(BigInt *tgt, BigInt src) {
     // inplace style add
     digit_t tmp = 0;
@@ -160,11 +161,10 @@ BigInt mul(BigInt x, BigInt y) {
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("1");
-    BigInt y = bigint("99000000000000009");
-    BigInt z = add(x, y);
-    println(z);
+    // TODO:
+    // 1. 目前是第0位存储最高位，这样的话虽然直观了但时间复杂度高，应该改成第0位存储最低位
+    BigInt x = bigint("123456");
+    println(x);
     free_bigint(&x);
-    free_bigint(&y);
     return 0;
 }
