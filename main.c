@@ -63,9 +63,13 @@ void _push_front(BigInt *x, digit_t digit) {
 }
 
 // -----------------------------big int function-------------------------------------
-BigInt get_bigint(char *str) {
+BigInt bigint(char *str) {
     BigInt x;
     _create_bigint(&x, 32);
+    if (strlen(str) == 0) {
+        _push_back(&x, 0);
+        return x;
+    }
 
     for (char *ptr = str; *ptr != '\0'; ptr++) {
         // TODO: 添加一个报错机制，如果不是数字字符，则报错
@@ -92,17 +96,40 @@ void println(const BigInt x) {
 }
 
 BigInt add(BigInt x, BigInt y) {
-    // TODO: 
-    BigInt res = get_bigint("0");
+    BigInt res;
+    _create_bigint(&res, 32);
+    digit_t tmp = 0;
+    int i = x.size - 1, j = y.size - 1;
+    for (; i >= 0 && j >= 0; i--, j--) {
+        _push_front(&res, (tmp + x.digits[i] + y.digits[j]) % 10);
+        tmp = (tmp + x.digits[i] + y.digits[j]) / 10;
+    }
+    if (i >= 0) {
+        for (; i >= 0; i--) {
+            _push_front(&res, (tmp + x.digits[i]) % 10);
+            tmp = (tmp + x.digits[i]) / 10;
+        }
+    }
+    if (j >= 0) {
+        for (; j >= 0; j--) {
+            _push_front(&res, (tmp + y.digits[j]) % 10);
+            tmp = (tmp + y.digits[j]) / 10;
+        }
+    }
+    if (tmp != 0) {
+        _push_front(&res, tmp);
+    }
+    return res;
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = get_bigint("123");
-    BigInt y = get_bigint("321");
+    BigInt x = bigint("99");
+    BigInt y = bigint("1");
     BigInt z = add(x, y);
-    println(x);
+    println(z);
     free_bigint(&x);
     free_bigint(&y);
+    free_bigint(&z);
     return 0;
 }
