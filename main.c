@@ -117,7 +117,7 @@ void println(const BigInt x) {
 }
 
 // -----------------------------big int operation function-------------------------------------
-void add_inplace(BigInt *tgt, BigInt src) {
+void add_inplace(BigInt *tgt, const BigInt src) {
     // inplace style add
     digit_t tmp = 0, sum = 0;
     int i = 0, j = 0;
@@ -149,20 +149,55 @@ BigInt add(BigInt x, BigInt y) {
     return res;
 }
 
+// multiple
+void mul_digit_inplace(BigInt *tgt, digit_t v) {
+    // tgt乘以一位数
+    if (iszero(*tgt)) return;
+    digit_t tmp = 0, sum = 0;
+    for (int i = 0; i < tgt->size; i++) {
+        sum = tmp + tgt->digits[i] * v;
+        tgt->digits[i] = sum % 10;
+        tmp = sum / 10;
+    }
+    if (tmp > 0)
+        _push_back(tgt, tmp);
+}
+
+BigInt mul_digit(BigInt x, digit_t v) {
+    BigInt res = bigint("");
+    add_inplace(&res, x);
+    mul_digit_inplace(&res, v);
+    return res;
+}
+
+void mul_10_inplace(BigInt *tgt) {
+    // times 10 for bigint
+    if (iszero(*tgt)) return;
+    _push_front(tgt, 0);
+}
+
 BigInt mul(BigInt x, BigInt y) {
     // multiple
     /*
     秦九韶算法
     123 * 9456 = 10 * (10 * (10 * (123 * 9) + (123 * 4)) + 123 * 5) + 123 * 6
     */
+    BigInt res = bigint("");
+    for (int i = y.size - 1; i >= 0; i--) {
+        mul_10_inplace(&res);
+        BigInt tmp = mul_digit(x, y.digits[i]);
+        add_inplace(&res, tmp);
+        free_bigint(&tmp);
+    }
+    return res;
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("1");
+    BigInt x = bigint("99");
     BigInt y = bigint("99");
-    BigInt z = add(x, y);
-    print(x); printf("+"); print(y); printf("="); println(z);
+    BigInt z = mul(y, x);
+    println(z);
     free_bigint(&x);
     free_bigint(&y);
     free_bigint(&z);
