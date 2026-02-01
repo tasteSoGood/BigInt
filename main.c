@@ -86,12 +86,13 @@ BigInt bigint(char *str) {
         x.sign = (str[0] == '-') ? NEG : POS;
         ptr++;
     }
+    while (*ptr == '0') ptr++; // skip all prefix zero
     for (; *ptr != '\0'; ptr++) {
         // TODO: 添加一个报错机制，如果不是数字字符，则报错
-        _push_back(&x, (digit_t)(*ptr - '0'));
+        _push_front(&x, (digit_t)(*ptr - '0'));
     }
     if (x.size == 0) {
-        _push_back(&x, 0);
+        _push_front(&x, 0);
     }
     return x;
 }
@@ -105,7 +106,7 @@ void print(const BigInt x) {
     if (x.sign == NEG && !iszero(x)) {
         printf("-");
     }
-    for (int i = 0; i < x.size; i++) {
+    for (int i = x.size - 1; i >= 0; i--) {
         printf("%d", x.digits[i]);
     }
 }
@@ -118,29 +119,26 @@ void println(const BigInt x) {
 // -----------------------------big int operation function-------------------------------------
 void add_inplace(BigInt *tgt, BigInt src) {
     // inplace style add
-    digit_t tmp = 0;
-    int i = src.size - 1, j = tgt->size - 1;
-    for (; i >= 0 && j >= 0; i--, j--) {
-        digit_t new_tmp = (tmp + src.digits[i] + tgt->digits[j]) % 10;
-        tmp = (tmp + src.digits[i] + tgt->digits[j]) / 10;
-        tgt->digits[j] = new_tmp;
+    digit_t tmp = 0, sum = 0;
+    int i = 0, j = 0;
+    for (; i < src.size && j < tgt->size; i++, j++) {
+        sum = (tmp + src.digits[i] + tgt->digits[j]);
+        tmp = sum / 10;
+        tgt->digits[j] = sum % 10;
     }
-    if (i >= 0) {
-        for (; i >= 0; i--) {
-            _push_front(tgt, (tmp + src.digits[i]) % 10);
-            tmp = (tmp + src.digits[i]) / 10;
-        }
+    // 下面两个for的顺序不可以换的
+    for (; j < tgt->size; j++) {
+        sum = tmp + tgt->digits[j];
+        tmp = sum / 10;
+        tgt->digits[j] = sum % 10;
     }
-    if (j >= 0) {
-        for (; j >= 0; j--) {
-            digit_t new_tmp = (tmp + tgt->digits[j]) % 10;
-            tmp = (tmp + tgt->digits[j]) / 10;
-            tgt->digits[j] = new_tmp;
-        }
+    for (; i < src.size; i++) {
+        sum = tmp + src.digits[i];
+        tmp = sum / 10;
+        _push_back(tgt, sum % 10); // 这里会变长度
     }
-    if (tmp != 0) {
-        _push_front(tgt, tmp);
-    }
+    if (tmp > 0)
+        _push_back(tgt, tmp);
 }
 
 BigInt add(BigInt x, BigInt y) {
@@ -161,10 +159,12 @@ BigInt mul(BigInt x, BigInt y) {
 
 // -----------------------------main function-------------------------------------
 int main() {
-    // TODO:
-    // 1. 目前是第0位存储最高位，这样的话虽然直观了但时间复杂度高，应该改成第0位存储最低位
-    BigInt x = bigint("123456");
-    println(x);
+    BigInt x = bigint("1");
+    BigInt y = bigint("99");
+    BigInt z = add(x, y);
+    print(x); printf("+"); print(y); printf("="); println(z);
     free_bigint(&x);
+    free_bigint(&y);
+    free_bigint(&z);
     return 0;
 }
