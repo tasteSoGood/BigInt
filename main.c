@@ -67,6 +67,28 @@ void _push_front(BigInt *x, digit_t digit) {
     x->digits[x->size++] = tmp;
 }
 
+void empty(BigInt *tgt) {
+    // reinitilize bigint
+    free(tgt->digits);
+    tgt->digits = NULL;
+    _create_bigint(tgt, 32);
+}
+
+void copy(BigInt *tgt, const BigInt src) {
+    // copy src to tgt;
+    if (tgt->capacity < src.capacity) {
+        digit_t *tmp = (digit_t *)realloc(tgt->digits, src.capacity * sizeof(digit_t));
+        if (tmp == NULL) return;
+        tgt->digits = tmp;
+        tgt->capacity = src.capacity;
+    }
+    tgt->sign = src.sign;
+    tgt->size = src.size;
+    for (int i = 0; i < src.size; i++) {
+        tgt->digits[i] = src.digits[i];
+    }
+}
+
 // -----------------------------big int check function-------------------------------------
 bool iszero(const BigInt x) {
     // check if this is zero
@@ -192,14 +214,29 @@ BigInt mul(BigInt x, BigInt y) {
     return res;
 }
 
+void mul_inplace(BigInt *tgt, const BigInt src) {
+    BigInt tmp = mul(*tgt, src);
+    copy(tgt, tmp);
+    free_bigint(&tmp);
+}
+
+
+// 乘幂
+BigInt expo(BigInt x, int k) {
+    BigInt res = bigint("1");
+    for (int i = 0; i < k; i++) {
+        mul_inplace(&res, x);
+    }
+    return res;
+}
+
+
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("99");
-    BigInt y = bigint("99");
-    BigInt z = mul(y, x);
-    println(z);
+    BigInt x = bigint("2");
+    BigInt y = expo(x, 100);
+    println(y);
     free_bigint(&x);
     free_bigint(&y);
-    free_bigint(&z);
     return 0;
 }
