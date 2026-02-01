@@ -119,6 +119,22 @@ BigInt bigint(char *str) {
     return x;
 }
 
+BigInt bigint_by_int(int value) {
+    // init bigint by int
+    BigInt x;
+    _create_bigint(&x, 32);
+    x.sign = (value < 0) ? NEG : POS;
+    if (value == 0) {
+        _push_front(&x, 0);
+        return x;
+    }
+    while (value != 0) {
+        _push_back(&x, value % 10);
+        value = value / 10;
+    }
+    return x;
+}
+
 void free_bigint(BigInt *x) {
     _free_bigint(x);
 }
@@ -230,12 +246,26 @@ BigInt expo(BigInt x, int k) {
     return res;
 }
 
+// factorial
+BigInt factorial(int n) {
+    BigInt res = bigint("1");
+    for (int i = 1; i <= n; i++) {
+        BigInt tmp = bigint_by_int(i);
+        mul_inplace(&res, tmp);
+        free_bigint(&tmp);
+    }
+    return res;
+}
+
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("2");
+    // TODO: 负数的支持还没有实现
+    BigInt x = bigint("-2");
     BigInt y = expo(x, 100);
+
     println(y);
+
     free_bigint(&x);
     free_bigint(&y);
     return 0;
