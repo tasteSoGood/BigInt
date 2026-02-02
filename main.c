@@ -155,6 +155,96 @@ void println(const BigInt x) {
 }
 
 // -----------------------------big int operation function-------------------------------------
+// absolute
+BigInt abso(BigInt x) {
+    BigInt res = bigint("");
+    copy(&res, x);
+    res.sign = POS;
+    return res;
+}
+
+void abs_inplace(BigInt *x) {
+    x->sign = POS;
+}
+
+// compare
+bool eq(const BigInt x, const BigInt y) {
+    // equal ?
+    if (x.size != y.size) return false;
+    if (iszero(x) && iszero(y)) return true;
+    if (x.sign != y.sign) return false;
+    for (int i = 0, j = 0; i < x.size && j < y.size; i++, j++) {
+        if (x.digits[i] != y.digits[j])
+            return false;
+    }
+    return true;
+}
+
+bool less(const BigInt x, const BigInt y) {
+    // x < y ?
+    if (eq(x, y)) return false;
+    if (x.sign == NEG && y.sign == POS) return true;
+    if (x.sign == POS && y.sign == NEG) return false;
+    if (x.sign == POS && y.sign == POS) {
+        if (x.size < y.size) {
+            return true;
+        } else if (x.size > y.size) {
+            return false;
+        } else {
+            for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
+                if (x.digits[i] > y.digits[j])
+                    return false;
+            }
+        }
+    }
+    if (x.sign == NEG && y.sign == NEG) {
+        if (x.size > y.size) {
+            return true;
+        } else if (x.size < y.size) {
+            return false;
+        } else {
+            for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
+                if (x.digits[i] < y.digits[j])
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool greater(const BigInt x, const BigInt y) {
+    // x > y ?
+    if (eq(x, y)) return false;
+    if (x.sign == POS && y.sign == NEG) return true;
+    if (x.sign == NEG && y.sign == POS) return false;
+    if (x.sign == POS && y.sign == POS) {
+        if (x.size > y.size) {
+            return true;
+        } else if (x.size < y.size) {
+            return false;
+        } else {
+            for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
+                if (x.digits[i] < y.digits[j])
+                    return false;
+            }
+        }
+    }
+    if (x.sign == NEG && y.sign == NEG) {
+        if (x.size < y.size) {
+            return true;
+        } else if (x.size > y.size) {
+            return false;
+        } else {
+            for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
+                if (x.digits[i] > y.digits[j])
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+// add
 void add_inplace(BigInt *tgt, const BigInt src) {
     // inplace style add
     digit_t tmp = 0, sum = 0;
@@ -189,7 +279,7 @@ BigInt add(BigInt x, BigInt y) {
 
 // multiple
 void mul_digit_inplace(BigInt *tgt, digit_t v) {
-    // tgt乘以一位数
+    // tgt乘以一位数(正数)
     if (iszero(*tgt)) return;
     digit_t tmp = 0, sum = 0;
     for (int i = 0; i < tgt->size; i++) {
@@ -227,6 +317,8 @@ BigInt mul(BigInt x, BigInt y) {
         add_inplace(&res, tmp);
         free_bigint(&tmp);
     }
+    // 设置符号
+    res.sign = (x.sign == y.sign) ? POS : NEG;
     return res;
 }
 
@@ -248,6 +340,7 @@ BigInt expo(BigInt x, int k) {
 
 // factorial
 BigInt factorial(int n) {
+    // n must larger than 0
     BigInt res = bigint("1");
     for (int i = 1; i <= n; i++) {
         BigInt tmp = bigint_by_int(i);
@@ -260,13 +353,16 @@ BigInt factorial(int n) {
 
 // -----------------------------main function-------------------------------------
 int main() {
-    // TODO: 负数的支持还没有实现
-    BigInt x = bigint("-2");
-    BigInt y = expo(x, 100);
+    // TODO: 加法的负数支持还没有实现
+    BigInt x = bigint("-23");
+    BigInt y = bigint("34");
+    BigInt z = add(x, y);
 
-    println(y);
+    println(z);
+    printf("%d, %d, %d\n", eq(x, y), less(x, y), greater(x, y));
 
     free_bigint(&x);
     free_bigint(&y);
+    free_bigint(&z);
     return 0;
 }
