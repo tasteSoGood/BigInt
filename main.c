@@ -139,6 +139,21 @@ void free_bigint(BigInt *x) {
     _free_bigint(x);
 }
 
+// -----------------------------constant---------------------------------------------------
+BigInt zero() {
+    return bigint("0");
+}
+
+BigInt one() {
+    return bigint("1");
+}
+
+BigInt null() {
+    BigInt res;
+    _create_bigint(&res, 32);
+    return res;
+}
+
 // -----------------------------big int print function-------------------------------------
 void print(const BigInt x) {
     if (x.sign == NEG && !iszero(x)) {
@@ -350,17 +365,52 @@ BigInt factorial(int n) {
     return res;
 }
 
+// substract
+BigInt sub(const BigInt x, const BigInt y) {
+    BigInt res = null();
+    const BigInt *ptr_x = &x, *ptr_y = &y;
+    if (eq(x, y)) {
+        _push_back(&res, 0);
+        return res;
+    } else if (less(x, y)) {
+        res.sign = NEG;
+        ptr_x = &y;
+        ptr_y = &x; // swap
+    } else if (greater(x, y)) {
+        res.sign = POS;
+    }
+
+    // step 1
+    int i = 0;
+    for (; i < ptr_y->size; i++) {
+        _push_back(&res, ptr_x->digits[i] - ptr_y->digits[i]);
+    }
+    for (; i < ptr_x->size; i++) {
+        _push_back(&res, ptr_x->digits[i]);
+    }
+
+    int tmp = 0;
+    for (i = 0; i < res.size; i++) {
+        res.digits[i] -= tmp;
+        if (res.digits[i] < 0) {
+            res.digits[i] = res.digits[i] + 10;
+            tmp = 1;
+        }
+    }
+
+    while (res.size > 1 && res.digits[res.size - 1] == 0) {
+        res.size -= 1;
+    }
+
+    return res;
+}
 
 // -----------------------------main function-------------------------------------
 int main() {
-    // TODO: 加法的负数支持还没有实现
-    BigInt x = bigint("-23");
-    BigInt y = bigint("34");
-    BigInt z = add(x, y);
-
+    BigInt x = bigint("1");
+    BigInt y = bigint("0");
+    BigInt z = sub(x, y);
     println(z);
-    printf("%d, %d, %d\n", eq(x, y), less(x, y), greater(x, y));
-
     free_bigint(&x);
     free_bigint(&y);
     free_bigint(&z);
