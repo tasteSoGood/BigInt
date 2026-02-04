@@ -283,12 +283,15 @@ BigInt sub(const BigInt x, const BigInt y) {
         _push_back(&res, ptr_x->digits[i]);
     }
 
-    int tmp = 0;
+    // step 2
+    int tmp = 0; // 前一位是否借位
     for (i = 0; i < res.size; i++) {
         res.digits[i] -= tmp;
         if (res.digits[i] < 0) {
             res.digits[i] = res.digits[i] + 10;
             tmp = 1;
+        } else {
+            tmp = 0;
         }
     }
 
@@ -302,6 +305,7 @@ BigInt sub(const BigInt x, const BigInt y) {
 // add
 void add_inplace(BigInt *tgt, const BigInt src) {
     // inplace style add
+    // require: tgt > 0 and src > 0
     digit_t tmp = 0, sum = 0;
     int i = 0, j = 0;
     for (; i < src.size && j < tgt->size; i++, j++) {
@@ -422,9 +426,10 @@ BigInt factorial(int n) {
 
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("-10");
-    BigInt y = bigint("99");
-    BigInt z = add(x, y);
+    // TODO: 整除和求模
+    BigInt x = bigint("2000100");
+    BigInt y = bigint("1000099");
+    BigInt z = sub(x, y);
     println(z);
     free_bigint(&x);
     free_bigint(&y);
