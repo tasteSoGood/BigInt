@@ -259,6 +259,46 @@ bool greater(const BigInt x, const BigInt y) {
     return true;
 }
 
+// substract
+BigInt sub(const BigInt x, const BigInt y) {
+    BigInt res = null();
+    const BigInt *ptr_x = &x, *ptr_y = &y;
+    if (eq(x, y)) {
+        _push_back(&res, 0);
+        return res;
+    } else if (less(x, y)) {
+        res.sign = NEG;
+        ptr_x = &y;
+        ptr_y = &x; // swap
+    } else if (greater(x, y)) {
+        res.sign = POS;
+    }
+
+    // step 1
+    int i = 0;
+    for (; i < ptr_y->size; i++) {
+        _push_back(&res, ptr_x->digits[i] - ptr_y->digits[i]);
+    }
+    for (; i < ptr_x->size; i++) {
+        _push_back(&res, ptr_x->digits[i]);
+    }
+
+    int tmp = 0;
+    for (i = 0; i < res.size; i++) {
+        res.digits[i] -= tmp;
+        if (res.digits[i] < 0) {
+            res.digits[i] = res.digits[i] + 10;
+            tmp = 1;
+        }
+    }
+
+    while (res.size > 1 && res.digits[res.size - 1] == 0) {
+        res.size -= 1;
+    }
+
+    return res;
+}
+
 // add
 void add_inplace(BigInt *tgt, const BigInt src) {
     // inplace style add
@@ -284,12 +324,27 @@ void add_inplace(BigInt *tgt, const BigInt src) {
         _push_back(tgt, tmp);
 }
 
-BigInt add(BigInt x, BigInt y) {
+BigInt add(const BigInt x, const BigInt y) {
     // add
-    BigInt res = bigint("");
-    add_inplace(&res, x);
-    add_inplace(&res, y);
-    return res;
+    if (x.sign == y.sign) {
+        BigInt res = bigint("");
+        add_inplace(&res, x);
+        add_inplace(&res, y);
+        if (x.sign == NEG) {
+            res.sign = NEG;
+        }
+        return res;
+    } else if (x.sign == NEG && y.sign == POS) {
+        BigInt new_x = abso(x);
+        BigInt res = sub(y, new_x);
+        free_bigint(&new_x);
+        return res;
+    } else {
+        BigInt new_y = abso(y);
+        BigInt res = sub(x, new_y);
+        free_bigint(&new_y);
+        return res;
+    }
 }
 
 // multiple
@@ -365,51 +420,11 @@ BigInt factorial(int n) {
     return res;
 }
 
-// substract
-BigInt sub(const BigInt x, const BigInt y) {
-    BigInt res = null();
-    const BigInt *ptr_x = &x, *ptr_y = &y;
-    if (eq(x, y)) {
-        _push_back(&res, 0);
-        return res;
-    } else if (less(x, y)) {
-        res.sign = NEG;
-        ptr_x = &y;
-        ptr_y = &x; // swap
-    } else if (greater(x, y)) {
-        res.sign = POS;
-    }
-
-    // step 1
-    int i = 0;
-    for (; i < ptr_y->size; i++) {
-        _push_back(&res, ptr_x->digits[i] - ptr_y->digits[i]);
-    }
-    for (; i < ptr_x->size; i++) {
-        _push_back(&res, ptr_x->digits[i]);
-    }
-
-    int tmp = 0;
-    for (i = 0; i < res.size; i++) {
-        res.digits[i] -= tmp;
-        if (res.digits[i] < 0) {
-            res.digits[i] = res.digits[i] + 10;
-            tmp = 1;
-        }
-    }
-
-    while (res.size > 1 && res.digits[res.size - 1] == 0) {
-        res.size -= 1;
-    }
-
-    return res;
-}
-
 // -----------------------------main function-------------------------------------
 int main() {
-    BigInt x = bigint("1");
-    BigInt y = bigint("0");
-    BigInt z = sub(x, y);
+    BigInt x = bigint("-10");
+    BigInt y = bigint("99");
+    BigInt z = add(x, y);
     println(z);
     free_bigint(&x);
     free_bigint(&y);
