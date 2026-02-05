@@ -51,6 +51,17 @@ void _expand_capacity(BigInt *x) {
     }
 }
 
+void _shrink_capacity(BigInt *x) {
+    // shrink capacity
+    if (x->size * 2 + 1 < x->capacity) { // 缩容
+        int new_capacity = x->capacity / 2;
+        digit_t *tmp = (digit_t *)realloc(x->digits, new_capacity * sizeof(digit_t));
+        if (tmp == NULL) return;
+        x->digits = tmp;
+        x->capacity = new_capacity;
+    }
+}
+
 void _push_back(BigInt *x, digit_t digit) {
     _expand_capacity(x);
     x->digits[x->size++] = digit;
@@ -65,6 +76,12 @@ void _push_front(BigInt *x, digit_t digit) {
         tmp = s;
     }
     x->digits[x->size++] = tmp;
+}
+
+digit_t _pop_back(BigInt *x) {
+    digit_t res = x->digits[x->size--];
+    _shrink_capacity(x);
+    return res;
 }
 
 void empty(BigInt *tgt) {
@@ -296,7 +313,7 @@ BigInt sub(const BigInt x, const BigInt y) {
     }
 
     while (res.size > 1 && res.digits[res.size - 1] == 0) {
-        res.size -= 1;
+        _pop_back(&res);
     }
 
     return res;
@@ -424,15 +441,58 @@ BigInt factorial(int n) {
     return res;
 }
 
+// divide
+BigInt divide_digit(const BigInt x, digit_t y) {
+    // divide x by one digit y
+    // 单位数除法，这里需要用长除法
+    BigInt res = null();
+    if (y == 0) return res;
+    res.sign = x.sign;
+    digit_t tmp = 0; // 当前的被除数
+    digit_t cur = 0; // 这一位的结果
+    for (int i = x.size - 1; i >= 0; i--) {
+        tmp = tmp * 10 + x.digits[i];
+        cur = tmp / y;
+        _push_front(&res, cur);
+        tmp = tmp - cur * y;
+    }
+
+    // 去掉开头的0
+    while (res.size > 1 && res.digits[res.size - 1] == 0) {
+        _pop_back(&res);
+    }
+
+    return res;
+}
+
+BigInt divide(BigInt x, BigInt y) {
+    if (eq(x, y)) {
+        return one();
+    } else if (less(x, y)) {
+        return zero();
+    }
+    /*
+     * int left = 0, right = x;
+     * int mid;
+     * while (left < right) {
+     *     mid = (left + right) / 2;
+     *     if (mid * y > x) {
+     *         right = mid;
+     *     } else if ((mid + 1) * y < x) {
+     *         left = mid + 1;
+     *     }
+     * }
+     * return mid;
+     */
+}
+
 // -----------------------------main function-------------------------------------
 int main() {
     // TODO: 整除和求模
-    BigInt x = bigint("2000100");
-    BigInt y = bigint("1000099");
-    BigInt z = sub(x, y);
-    println(z);
+    BigInt x = bigint("123513241");
+    BigInt y = divide_digit(x, 2);
+    println(y);
     free_bigint(&x);
     free_bigint(&y);
-    free_bigint(&z);
     return 0;
 }
