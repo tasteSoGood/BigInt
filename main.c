@@ -188,14 +188,16 @@ BigInt bigint_by_int(int value) {
     // init bigint by int
     BigInt x;
     _create_bigint(&x, 32);
-    x.sign = (value < 0) ? NEG : POS;
     if (value == 0) {
+        x.sign = POS;
         _push_front(&x, 0);
         return x;
     }
-    while (value != 0) {
-        _push_back(&x, value % 10);
-        value = value / 10;
+    x.sign = (value < 0) ? NEG : POS;
+    unsigned int v = (value < 0) ? (unsigned int)-(long long)value : (unsigned int)value;
+    while (v != 0) {
+        _push_back(&x, v % 10);
+        v = v / 10;
     }
     return x;
 }
@@ -533,60 +535,75 @@ BigInt divide(BigInt x, BigInt y) {
     if (iszero(y))
         return error_handler("除0错误", __FUNCTION__);
     // calculate x / y
-    if (eq(x, y)) {
-        return one();
-    } else if (less(x, y)) {
+    int result_sign = (x.sign == y.sign) ? POS : NEG; // 假设 0 为正, 1 为负
+
+    BigInt abs_x = abso(x);
+    BigInt abs_y = abso(y);
+
+    if (less(abs_x, abs_y)) {
+        free_bigint(&abs_x);
+        free_bigint(&abs_y);
         return zero();
+    }
+    if (eq(abs_x, abs_y)) {
+        free_bigint(&abs_x);
+        free_bigint(&abs_y);
+        BigInt res = one();
+        res.sign = result_sign;
+        return res;
     }
 
     // else, binary search
-    int k = x.size - y.size; // 先确定商在多少位
+    int k = abs_x.size - abs_y.size; // 先确定商在多少位
     BigInt ten = bigint_by_int(10);
     BigInt left = expo(ten, k - 1);
     BigInt right = expo(ten, k + 1);
     BigInt ans = zero();
+    BigInt o = one();
 
     // int step = 0;
     while (!greater(left, right)) {
         BigInt sum = add(left, right);
         BigInt mid = divide_digit(sum, 2);
-        BigInt prod = mul(mid, y);
-        BigInt o = one();
-        BigInt mid_add_1 = add(mid, o);
-        BigInt mid_sub_1 = sub(mid, o);
+        BigInt prod = mul(mid, abs_y);
         // triplet judgement
-        if (less(prod, x) || eq(prod, x)) {
+        if (less(prod, abs_x) || eq(prod, abs_x)) {
             free_bigint(&ans);
             ans = copy(mid);
             free_bigint(&left);
-            left = copy(mid_add_1);
-        } else if (greater(prod, x)) {
+            left = add(mid, o);
+        } else  {
             free_bigint(&right);
-            right = copy(mid_sub_1);
+            right = sub(mid, o);
         }
         // step++;
+        // printf("left: "); print(left);
+        // printf(", right: "); print(right);
+        // printf(", mid: "); println(mid);
 
         // clear all variables
         free_bigint(&sum);
         free_bigint(&mid);
-        free_bigint(&o);
-        free_bigint(&mid_add_1);
-        free_bigint(&mid_sub_1);
         free_bigint(&prod);
     }
 
     // printf("共花费 %d 次尝试\n", step);
+    ans.sign = result_sign;
     free_bigint(&left);
     free_bigint(&right);
     free_bigint(&ten);
+    free_bigint(&abs_x);
+    free_bigint(&abs_y);
+    free_bigint(&o);
     return ans;
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
     // TODO: 整除和求模
-    int divider = 11;
-    for (int i = 0; i < 100; i++) {
+    int divider = 10;
+    for (int i = -100; i < 10; i++) {
+        printf("%d / %d = ", i, divider);
         BigInt x = bigint_by_int(i);
         // 123513241 / 123 = 1004172
         // 123513241231 / 123 = 1004172692
