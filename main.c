@@ -91,7 +91,7 @@ void empty(BigInt *tgt) {
     _create_bigint(tgt, 32);
 }
 
-void copy(BigInt *tgt, const BigInt src) {
+void _copy(BigInt *tgt, const BigInt src) {
     // copy src to tgt;
     if (tgt->capacity < src.capacity) {
         digit_t *tmp = (digit_t *)realloc(tgt->digits, src.capacity * sizeof(digit_t));
@@ -171,6 +171,15 @@ BigInt null() {
     return res;
 }
 
+// -----------------------------copy---------------------------------------------------
+
+BigInt copy(const BigInt x) {
+    // copy and return
+    BigInt res = null();
+    _copy(&res, x);
+    return res;
+}
+
 // -----------------------------big int print function-------------------------------------
 void print(const BigInt x) {
     if (x.sign == NEG && !iszero(x)) {
@@ -189,8 +198,7 @@ void println(const BigInt x) {
 // -----------------------------big int operation function-------------------------------------
 // absolute
 BigInt abso(BigInt x) {
-    BigInt res = bigint("");
-    copy(&res, x);
+    BigInt res = copy(x);
     res.sign = POS;
     return res;
 }
@@ -226,6 +234,8 @@ bool less(const BigInt x, const BigInt y) {
             for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
                 if (x.digits[i] > y.digits[j])
                     return false;
+                else if (x.digits[i] < y.digits[j])
+                    return true;
             }
         }
     }
@@ -238,10 +248,12 @@ bool less(const BigInt x, const BigInt y) {
             for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
                 if (x.digits[i] < y.digits[j])
                     return false;
+                else if (x.digits[i] > y.digits[j])
+                    return true;
             }
         }
     }
-    return true;
+    return false;
 }
 
 bool greater(const BigInt x, const BigInt y) {
@@ -258,6 +270,8 @@ bool greater(const BigInt x, const BigInt y) {
             for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
                 if (x.digits[i] < y.digits[j])
                     return false;
+                else if (x.digits[i] > y.digits[j])
+                    return true;
             }
         }
     }
@@ -270,6 +284,8 @@ bool greater(const BigInt x, const BigInt y) {
             for (int i = x.size - 1, j = y.size - 1; i >= 0 && j >= 0; i--, j--) { // 从高位开始比较
                 if (x.digits[i] > y.digits[j])
                     return false;
+                else if (x.digits[i] < y.digits[j])
+                    return true;
             }
         }
     }
@@ -415,7 +431,7 @@ BigInt mul(BigInt x, BigInt y) {
 
 void mul_inplace(BigInt *tgt, const BigInt src) {
     BigInt tmp = mul(*tgt, src);
-    copy(tgt, tmp);
+    _copy(tgt, tmp);
     free_bigint(&tmp);
 }
 
