@@ -19,6 +19,47 @@ typedef struct {
     int capacity;
 } BigInt;
 
+// -----------------------------function definition-------------------------------------
+void _create_bigint(BigInt *x, int capacity);
+void _free_bigint(BigInt *x);
+void _expand_capacity(BigInt *x);
+void _shrink_capacity(BigInt *x);
+void _push_back(BigInt *x, digit_t digit);
+void _push_front(BigInt *x, digit_t digit);
+digit_t _pop_back(BigInt *x);
+void empty(BigInt *tgt);
+void _copy(BigInt *tgt, const BigInt src);
+BigInt error_handler(const char* message, const char* function_name);
+bool iszero(const BigInt x);
+bool isneg(const BigInt x);
+BigInt bigint(char *str);
+BigInt bigint_by_int(int value);
+void free_bigint(BigInt *x);
+BigInt zero();
+BigInt one();
+BigInt null();
+BigInt copy(const BigInt x);
+void print(const BigInt x);
+void println(const BigInt x);
+BigInt abso(BigInt x);
+void abs_inplace(BigInt *x);
+bool eq(const BigInt x, const BigInt y);
+bool less(const BigInt x, const BigInt y);
+bool greater(const BigInt x, const BigInt y);
+BigInt sub(const BigInt x, const BigInt y);
+void add_inplace(BigInt *tgt, const BigInt src);
+BigInt add(const BigInt x, const BigInt y);
+void mul_digit_inplace(BigInt *tgt, digit_t v);
+BigInt mul_digit(BigInt x, digit_t v);
+void mul_10_inplace(BigInt *tgt);
+BigInt mul(BigInt x, BigInt y);
+void mul_inplace(BigInt *tgt, const BigInt src);
+BigInt expo(BigInt x, int k);
+BigInt factorial(int n);
+BigInt divide_digit(const BigInt x, digit_t y);
+BigInt divide(BigInt x, BigInt y);
+
+
 // -----------------------------auxiliary function-------------------------------------
 // some auxiliary function for dynamic array operation
 void _create_bigint(BigInt *x, int capacity) {
@@ -104,6 +145,13 @@ void _copy(BigInt *tgt, const BigInt src) {
     for (int i = 0; i < src.size; i++) {
         tgt->digits[i] = src.digits[i];
     }
+}
+
+BigInt error_handler(const char* message, const char* function_name) {
+    fprintf(stderr, "\n[BigInt Error] : %s\n", message);
+    fprintf(stderr, "Location    : Function `%s`\n", function_name);
+    exit(EXIT_FAILURE); 
+    return zero();
 }
 
 // -----------------------------big int check function-------------------------------------
@@ -482,33 +530,79 @@ BigInt divide_digit(const BigInt x, digit_t y) {
 }
 
 BigInt divide(BigInt x, BigInt y) {
+    if (iszero(y))
+        return error_handler("除0错误", __FUNCTION__);
+    // calculate x / y
     if (eq(x, y)) {
         return one();
     } else if (less(x, y)) {
         return zero();
     }
-    /*
-     * int left = 0, right = x;
-     * int mid;
-     * while (left < right) {
-     *     mid = (left + right) / 2;
-     *     if (mid * y > x) {
-     *         right = mid;
-     *     } else if ((mid + 1) * y < x) {
-     *         left = mid + 1;
-     *     }
-     * }
-     * return mid;
-     */
+
+    // else, binary search
+    BigInt left = zero();
+    BigInt right = copy(x);
+    BigInt ans = zero();
+
+    // int step = 0;
+    while (!greater(left, right)) {
+        BigInt sum = add(left, right);
+        BigInt mid = divide_digit(sum, 2);
+        BigInt prod = mul(mid, y);
+        BigInt o = one();
+        BigInt mid_add_1 = add(mid, o);
+        BigInt mid_sub_1 = sub(mid, o);
+        // triplet judgement
+        if (less(prod, x) || eq(prod, x)) {
+            free_bigint(&ans);
+            ans = copy(mid);
+            free_bigint(&left);
+            left = copy(mid_add_1);
+        } else if (greater(prod, x)) {
+            free_bigint(&right);
+            right = copy(mid_sub_1);
+        }
+        // step++;
+
+        // clear all variables
+        free_bigint(&sum);
+        free_bigint(&mid);
+        free_bigint(&o);
+        free_bigint(&mid_add_1);
+        free_bigint(&mid_sub_1);
+        free_bigint(&prod);
+    }
+
+    // printf("共花费 %d 次尝试\n", step);
+    free_bigint(&left);
+    free_bigint(&right);
+    return ans;
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
-    // TODO: 整除和求模
-    BigInt x = bigint("123513241");
-    BigInt y = divide_digit(x, 2);
-    println(y);
+    // // TODO: 整除和求模
+    // int divider = 11;
+    // for (int i = 0; i < 100; i++) {
+    //     BigInt x = bigint_by_int(i);
+    //     // 123513241 / 123 = 1004172
+    //     // 123513241231 / 123 = 1004172692
+    //     // 1235123012930123912032304923840129348012348913241231 / 123 = \
+    //     // 10041650511627023675059389624716498764328039945050
+    //     BigInt y = bigint_by_int(divider);
+    //     BigInt z = divide(x, y);
+    //     print(z);
+    //     printf(", %d\n", i / divider);
+    //     free_bigint(&x);
+    //     free_bigint(&y);
+    //     free_bigint(&z);
+    // }
+    BigInt x = bigint("1235123012930123912032304923840129348012348913241231");
+    BigInt y = bigint_by_int(123);
+    BigInt z = divide(x, y);
+    print(z);
     free_bigint(&x);
     free_bigint(&y);
+    free_bigint(&z);
     return 0;
 }

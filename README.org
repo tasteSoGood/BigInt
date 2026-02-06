@@ -25,3 +25,21 @@
 +而除法我们可以直接用二分搜索来计算，整数的除法用长除法的话需要一位一位地试，但用计算机可以用二分来试即可，因为是对数算法，复杂度是可以接受的。+
 
 不行，还是得用长除法来做
+
+写这个系统的时候，我真的无比希望C能够支持运算符重载啊
+
+#+name: 8d66f70e4a0c0914839881a55c6552a4
+#+begin_src C
+  BigInt x = zero();
+  printf("%ld\n", x.digits);
+  if (iszero(x)) {
+      BigInt y = one();
+      printf("%ld\n", y.digits);
+      free_bigint(&x);
+      x = y;
+  }
+  printf("%ld\n", x.digits);
+  println(x);
+#+end_src
+
+注意这种传值的写法，包括变量作用域等等问题
