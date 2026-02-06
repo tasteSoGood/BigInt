@@ -540,8 +540,10 @@ BigInt divide(BigInt x, BigInt y) {
     }
 
     // else, binary search
-    BigInt left = zero();
-    BigInt right = copy(x);
+    int k = x.size - y.size; // 先确定商在多少位
+    BigInt ten = bigint_by_int(10);
+    BigInt left = expo(ten, k - 1);
+    BigInt right = expo(ten, k + 1);
     BigInt ans = zero();
 
     // int step = 0;
@@ -576,33 +578,35 @@ BigInt divide(BigInt x, BigInt y) {
     // printf("共花费 %d 次尝试\n", step);
     free_bigint(&left);
     free_bigint(&right);
+    free_bigint(&ten);
     return ans;
 }
 
 // -----------------------------main function-------------------------------------
 int main() {
-    // // TODO: 整除和求模
-    // int divider = 11;
-    // for (int i = 0; i < 100; i++) {
-    //     BigInt x = bigint_by_int(i);
-    //     // 123513241 / 123 = 1004172
-    //     // 123513241231 / 123 = 1004172692
-    //     // 1235123012930123912032304923840129348012348913241231 / 123 = \
-    //     // 10041650511627023675059389624716498764328039945050
-    //     BigInt y = bigint_by_int(divider);
-    //     BigInt z = divide(x, y);
-    //     print(z);
-    //     printf(", %d\n", i / divider);
-    //     free_bigint(&x);
-    //     free_bigint(&y);
-    //     free_bigint(&z);
-    // }
-    BigInt x = bigint("1235123012930123912032304923840129348012348913241231");
-    BigInt y = bigint_by_int(123);
-    BigInt z = divide(x, y);
-    print(z);
-    free_bigint(&x);
-    free_bigint(&y);
-    free_bigint(&z);
+    // TODO: 整除和求模
+    int divider = 11;
+    for (int i = 0; i < 100; i++) {
+        BigInt x = bigint_by_int(i);
+        // 123513241 / 123 = 1004172
+        // 123513241231 / 123 = 1004172692
+        // 1235123012930123912032304923840129348012348913241231 / 123 = \
+        // 10041650511627023675059389624716498764328039945050
+        BigInt y = bigint_by_int(divider);
+        BigInt z = divide(x, y);
+        print(z);
+        printf(", %d\n", i / divider);
+        free_bigint(&x);
+        free_bigint(&y);
+        free_bigint(&z);
+    }
+
+    // BigInt x = bigint("1235123012930123912032304923840129348012348913241231");
+    // BigInt y = bigint("982317491283749123471234987");
+    // BigInt z = divide(x, y);
+    // print(z);
+    // free_bigint(&x);
+    // free_bigint(&y);
+    // free_bigint(&z);
     return 0;
 }
