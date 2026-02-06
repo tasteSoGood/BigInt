@@ -4,7 +4,7 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -g
 TARGET = main
-OBJS = main.o
+OBJS = main.o bigint.o
 
 all: $(TARGET)
 
